@@ -1,0 +1,60 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model User {
+ id Int @id @default(autoincrement())
+ email String @unique
+ password String
+ name String
+ role String @default("candidate")
+ skills String @default("")
+ resume String @default("")
+ company String @default("")
+ jobs Job[]
+ applications Application[]
+ saved SavedJob[]
+ notifications Notification[]
+}
+model Job {
+ id Int @id @default(autoincrement())
+ title String
+ description String
+ location String
+ salary Int
+ experience String
+ skills String
+ ownerId Int
+ owner User @relation(fields:[ownerId],references:[id],onDelete:Cascade)
+ applications Application[]
+ saved SavedJob[]
+ createdAt DateTime @default(now())
+}
+model Application {
+ id Int @id @default(autoincrement())
+ userId Int
+ jobId Int
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ job Job @relation(fields:[jobId],references:[id],onDelete:Cascade)
+ status String @default("Applied")
+ interview DateTime?
+ createdAt DateTime @default(now())
+ @@unique([userId,jobId])
+}
+model SavedJob {
+ userId Int
+ jobId Int
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ job Job @relation(fields:[jobId],references:[id],onDelete:Cascade)
+ @@id([userId,jobId])
+}
+model Notification {
+ id Int @id @default(autoincrement())
+ userId Int
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ message String
+ createdAt DateTime @default(now())
+}
